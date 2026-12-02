@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>곰돌이 머그 잡기 | 멜론머그</title>
+<meta name="description" content="30초 동안 곰돌이 메론빵 머그를 잡아 보세요! 멜론머그 수업용 미니 게임">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFFBF3;--butter:#FBF1DE;--green:#5E7B2C;--deep:#4A6420;--brown:#5A3814;--ink:#3B2410;--soft:#5C4126;--mint:#EAF1DA;--clay:#A23A16;--soil:#B98A55;--soilDark:#8A6236}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background-color:var(--butter);background-image:linear-gradient(90deg,rgba(236,190,110,.24) 50%,transparent 50%),linear-gradient(rgba(236,190,110,.24) 50%,transparent 50%);background-size:36px 36px;word-break:keep-all;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+.app{max-width:480px;height:100%;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column}
+.jua{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+.screen{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.screen.on{display:flex}
+.btn{border:0;border-radius:18px;background:var(--green);color:#fff;font:inherit;font-weight:900;font-size:22px;padding:0 34px;height:62px;box-shadow:0 6px 0 var(--deep);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
+.btn.ghost{background:#fff;color:var(--brown);box-shadow:0 6px 0 #D9C29A}
+.card{background:#fff;border-radius:26px;padding:22px 20px;box-shadow:0 14px 34px rgba(90,56,20,.14);width:100%}
+.logo{display:flex;align-items:center;gap:8px;font-family:Georgia,'Noto Serif KR',serif;font-weight:700;font-size:22px;color:var(--brown)}
+h1{font-size:38px;line-height:1.15;color:var(--brown)}
+.rules{display:grid;gap:8px;text-align:left;font-size:15px;color:var(--soft);padding:16px 18px}
+.rule{display:flex;align-items:center;gap:12px}
+.rule svg{width:40px;height:40px;flex:0 0 auto}
+.rule b{color:var(--ink)}
+/* HUD */
+.hud{display:flex;gap:10px;align-items:stretch}
+.pill{flex:1;background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 6px 16px rgba(90,56,20,.1)}
+.pill small{display:block;font-size:13px;color:var(--soft);font-weight:700}
+.pill strong{font-size:30px;font-variant-numeric:tabular-nums;color:var(--deep)}
+.bar{height:12px;border-radius:999px;background:#fff;overflow:hidden;margin-top:10px;box-shadow:inset 0 0 0 2px #E8D6B4}
+.bar i{display:block;height:100%;width:100%;background:var(--green);border-radius:999px;transition:width .2s linear}
+.bar.low i{background:var(--clay)}
+.goal{margin-top:8px;font-size:14px;color:var(--soft);text-align:center}
+/* board */
+.board{flex:1;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center;padding:6px 0}
+.hole{position:relative;aspect-ratio:1/1.05;overflow:hidden;border-radius:0 0 50% 50%/0 0 26% 26%}
+.hole::after{content:"";position:absolute;left:6%;right:6%;bottom:6%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#5B3A1C 0 55%,var(--soilDark) 56% 70%,var(--soil) 71%);z-index:3;pointer-events:none}
+.hole::before{content:"";position:absolute;left:6%;right:6%;bottom:6%;height:15%;border-radius:0 0 50% 50%;background:var(--soil);z-index:5;pointer-events:none}
+.pop{position:absolute;left:12%;width:76%;bottom:12%;z-index:4;transform:translateY(135%);transition:transform .14s ease-out;cursor:pointer;touch-action:manipulation}
+.pop.up{transform:translateY(0)}
+.pop svg{width:100%;height:auto;display:block;pointer-events:none}
+.pop.hit{animation:hit .25s ease-out forwards}
+@keyframes hit{0%{transform:translateY(0) scale(1)}40%{transform:translateY(4%) scale(1.08,.86)}100%{transform:translateY(135%) scale(.9)}}
+.float{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-family:'Jua',sans-serif;font-size:30px;z-index:9;pointer-events:none;animation:up .7s ease-out forwards;text-shadow:0 2px 0 #fff,0 0 8px #fff}
+@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-40px)}}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* result */
+.big{font-size:72px;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1}
+.coupon{position:relative;width:100%;background:var(--green);color:#fff;border-radius:22px;padding:22px 20px;overflow:hidden}
+.coupon::before,.coupon::after{content:"";position:absolute;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--butter)}
+.coupon::before{left:-14px}.coupon::after{right:-14px}
+.coupon .amt{font-size:46px;line-height:1.1}
+.coupon .code{display:inline-block;margin-top:10px;background:#fff;color:var(--deep);border-radius:10px;padding:6px 14px;font-weight:900;letter-spacing:.12em;border:2px dashed var(--green)}
+.coupon .note{margin-top:10px;font-size:13px;opacity:.95}
+.link{color:var(--deep);font-weight:700;font-size:15px}
+@media (max-height:700px){h1{font-size:30px}#heroChar{width:80px!important}.rules{font-size:14px}.btn{height:54px}}
+@media (prefers-reduced-motion:reduce){.pop{transition:none}.float,.pop.hit,.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 시작 화면 -->
+  <section class="screen on" id="start">
+    <div class="logo"><svg width="30" height="28" viewBox="0 0 38 36" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="#D6E0A9" stroke="#5E7B2C" stroke-width="2"/><circle cx="29" cy="9" r="6" fill="#D6E0A9" stroke="#5E7B2C" stroke-width="2"/><circle cx="19" cy="20" r="14" fill="#D6E0A9" stroke="#5E7B2C" stroke-width="2"/><circle cx="14" cy="19" r="1.8" fill="#3B2410"/><circle cx="24" cy="19" r="1.8" fill="#3B2410"/><ellipse cx="19" cy="23.5" rx="2.2" ry="1.6" fill="#3B2410"/></svg>melon mug</div>
+    <h1 class="jua">곰돌이 머그<br>잡기 게임</h1>
+    <div id="heroChar" style="width:110px"></div>
+    <div class="card rules">
+      <div class="rule"><span id="r1"></span><span><b>곰돌이 머그</b>를 터치하면 <b>+1점</b></span></div>
+      <div class="rule"><span id="r2"></span><span>가끔 나오는 <b>황금 곰돌이</b>는 <b>+3점</b></span></div>
+      <div class="rule"><span id="r3"></span><span><b>진짜 메론빵</b>은 먹는 거예요! 누르면 <b>−2점</b></span></div>
+    </div>
+    <p style="font-size:16px;color:var(--soft)"><b style="color:var(--clay)">30초</b> 안에 <b style="color:var(--clay)">20점</b>을 넘기면 할인 쿠폰 등장!</p>
+    <button class="btn" id="startBtn">게임 시작</button>
+  </section>
+
+  <!-- 게임 화면 -->
+  <section class="screen" id="play" style="justify-content:flex-start;gap:8px">
+    <div style="width:100%">
+      <div class="hud">
+        <div class="pill"><small>점수</small><strong id="score">0</strong></div>
+        <div class="pill"><small>남은 시간</small><strong id="time">30</strong><span style="font-weight:700;color:var(--soft)">초</span></div>
+      </div>
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <p class="goal" id="goal">목표 20점까지 20점 남았어요</p>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section class="screen" id="result">
+    <div class="logo"><svg width="30" height="28" viewBox="0 0 38 36" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="#D6E0A9" stroke="#5E7B2C" stroke-width="2"/><circle cx="29" cy="9" r="6" fill="#D6E0A9" stroke="#5E7B2C" stroke-width="2"/><circle cx="19" cy="20" r="14" fill="#D6E0A9" stroke="#5E7B2C" stroke-width="2"/><circle cx="14" cy="19" r="1.8" fill="#3B2410"/><circle cx="24" cy="19" r="1.8" fill="#3B2410"/><ellipse cx="19" cy="23.5" rx="2.2" ry="1.6" fill="#3B2410"/></svg>melon mug</div>
+    <p style="font-weight:700;color:var(--soft)">내 점수</p>
+    <div class="big jua" id="final">0</div>
+    <div id="win" style="width:100%;display:none;flex-direction:column;gap:14px;align-items:center">
+      <h2 class="jua" style="font-size:30px;color:var(--brown)">축하해요! 쿠폰 획득</h2>
+      <div class="coupon">
+        <div style="font-size:15px;font-weight:700;opacity:.9">melon mug COUPON</div>
+        <div class="amt jua">3,000원 할인</div>
+        <div style="font-size:16px;margin-top:4px">메론빵 곰돌이 머그컵 구매 시 사용</div>
+        <div class="code">BEAR3000</div>
+        <div class="note">(수업용 가상 쿠폰) 실제로 사용할 수 없는 쿠폰이에요</div>
+      </div>
+    </div>
+    <div id="lose" class="card" style="display:none">
+      <h2 class="jua" style="font-size:28px;color:var(--brown)">아깝다!</h2>
+      <p style="margin-top:6px;color:var(--soft)" id="loseMsg">20점까지 조금만 더!</p>
+    </div>
+    <button class="btn" id="againBtn">다시 하기</button>
+    <a class="link" href="https://nsa934208-star.github.io/seoyeon/" target="_blank" rel="noopener">멜론머그 스토어 구경하기 →</a>
+  </section>
+
+</div>
+<script>
+// ── 캐릭터 그림 (곰돌이 메론빵 머그) ──
+let UID = 0;
+function mug(body, line, handle) {
+  const id = 'm' + (UID++);
+  return `<svg viewBox="0 0 120 112" aria-hidden="true">
+  <defs><clipPath id="${id}"><circle cx="54" cy="66" r="42"/></clipPath></defs>
+  <g fill="none" stroke="${handle}" stroke-width="0"><circle cx="98" cy="52" r="9" fill="${handle}" stroke="${line}" stroke-width="2"/><circle cx="108" cy="65" r="9" fill="${handle}" stroke="${line}" stroke-width="2"/><circle cx="107" cy="80" r="9" fill="${handle}" stroke="${line}" stroke-width="2"/><circle cx="97" cy="91" r="9" fill="${handle}" stroke="${line}" stroke-width="2"/></g>
+  <circle cx="24" cy="30" r="12" fill="${body}" stroke="${line}" stroke-width="3"/><circle cx="84" cy="30" r="12" fill="${body}" stroke="${line}" stroke-width="3"/>
+  <circle cx="54" cy="66" r="42" fill="${body}" stroke="${line}" stroke-width="3"/>
+  <g clip-path="url(#${id})" stroke="${line}" stroke-width="2" opacity=".45">
+    <path d="M0 40 L80 120 M0 14 L106 120 M14 0 L120 106 M40 0 L120 80 M66 0 L120 54"/>
+    <path d="M120 40 L40 120 M120 14 L14 120 M106 0 L0 106 M80 0 L0 80 M54 0 L0 54"/>
+  </g>
+  <path d="M16 52 Q54 40 92 52" fill="none" stroke="${line}" stroke-width="2.5"/>
+  <ellipse cx="54" cy="76" rx="15" ry="11" fill="${body}" stroke="${line}" stroke-width="1.5" opacity=".9"/>
+  <circle cx="38" cy="66" r="4.5" fill="#3B2410"/><circle cx="70" cy="66" r="4.5" fill="#3B2410"/>
+  <ellipse cx="54" cy="73" rx="4.5" ry="3.4" fill="#3B2410"/>
+  <path d="M48 79 Q51 83 54 79 Q57 83 60 79" fill="none" stroke="#3B2410" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="76" r="4" fill="#F4A9A0" opacity=".55"/><circle cx="76" cy="76" r="4" fill="#F4A9A0" opacity=".55"/>
+  </svg>`;
+}
+function bread() {
+  const id = 'b' + (UID++);
+  return `<svg viewBox="0 0 120 112" aria-hidden="true">
+  <defs><clipPath id="${id}"><path d="M10 92 Q10 30 60 28 Q110 30 110 92 Z"/></clipPath></defs>
+  <path d="M10 92 Q10 30 60 28 Q110 30 110 92 Z" fill="#F2C879" stroke="#C48A3A" stroke-width="3"/>
+  <g clip-path="url(#${id})" stroke="#C48A3A" stroke-width="2.5" opacity=".7">
+    <path d="M0 50 L60 110 M0 24 L86 110 M20 10 L120 110 M46 10 L120 84 M72 10 L120 58"/>
+    <path d="M120 50 L60 110 M120 24 L34 110 M100 10 L0 110 M74 10 L0 84 M48 10 L0 58"/>
+  </g>
+  <rect x="8" y="88" width="104" height="10" rx="5" fill="#E7B15E" stroke="#C48A3A" stroke-width="3"/>
+  <g fill="#FFF6DC"><circle cx="40" cy="52" r="2"/><circle cx="70" cy="46" r="2"/><circle cx="84" cy="66" r="2"/><circle cx="30" cy="72" r="2"/><circle cx="58" cy="70" r="2"/></g>
+  </svg>`;
+}
+const ART = {
+  bear: () => mug('#D6E0A9', '#5E7B2C', '#C9D79B'),
+  gold: () => mug('#F6D56B', '#B9851E', '#F0C64A'),
+  bread: () => bread()
+};
+document.getElementById('heroChar').innerHTML = ART.bear();
+document.getElementById('r1').innerHTML = ART.bear();
+document.getElementById('r2').innerHTML = ART.gold();
+document.getElementById('r3').innerHTML = ART.bread();
+
+// ── 게임 설정 ──
+const GAME_TIME = 30;   // 게임 시간(초)
+const GOAL = 20;        // 쿠폰 목표 점수
+const POINTS = { bear: 1, gold: 3, bread: -2 };
+
+const board = document.getElementById('board');
+const holes = [];
+for (let i = 0; i < 9; i++) {
+  const h = document.createElement('div'); h.className = 'hole';
+  const p = document.createElement('div'); p.className = 'pop';
+  h.appendChild(p); board.appendChild(h);
+  holes.push({ hole: h, pop: p, kind: null, timer: null });
+  p.addEventListener('pointerdown', (e) => { e.preventDefault(); whack(i); });
+}
+
+let score = 0, left = GAME_TIME, running = false, spawnTimer = null, clock = null, startAt = 0;
+const $ = (id) => document.getElementById(id);
+function show(id) { ['start', 'play', 'result'].forEach((s) => $(s).classList.toggle('on', s === id)); }
+
+function updateHud() {
+  $('score').textContent = score;
+  $('time').textContent = Math.ceil(left);
+  $('barFill').style.width = (left / GAME_TIME * 100) + '%';
+  $('bar').classList.toggle('low', left <= 5);
+  $('goal').textContent = score >= GOAL ? '목표 달성! 쿠폰 확보, 계속 가 보자!' : `목표 ${GOAL}점까지 ${GOAL - score}점 남았어요`;
+}
+
+function pickKind() {
+  const r = Math.random();
+  if (r < 0.1) return 'gold';
+  if (r < 0.27) return 'bread';
+  return 'bear';
+}
+
+function spawn() {
+  if (!running) return;
+  const elapsed = (performance.now() - startAt) / 1000;
+  const free = holes.filter((h) => !h.kind);
+  const howMany = elapsed > 15 ? 2 : 1;           // 후반엔 두 개씩
+  for (let n = 0; n < howMany && free.length; n++) {
+    const h = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+    h.kind = pickKind();
+    h.pop.className = 'pop'; h.pop.innerHTML = ART[h.kind]();
+    requestAnimationFrame(() => h.pop.classList.add('up'));
+    const stay = Math.max(620, 1150 - elapsed * 18); // 점점 빨라짐
+    h.timer = setTimeout(() => hide(h), stay);
+  }
+  const next = Math.max(420, 800 - elapsed * 12);
+  spawnTimer = setTimeout(spawn, next);
+}
+
+function hide(h) {
+  clearTimeout(h.timer);
+  h.pop.classList.remove('up');
+  setTimeout(() => { if (!h.pop.classList.contains('up')) h.kind = null; }, 150);
+}
+
+function whack(i) {
+  const h = holes[i];
+  if (!running || !h.kind || !h.pop.classList.contains('up')) return;
+  const pts = POINTS[h.kind];
+  score = Math.max(0, score + pts);
+  clearTimeout(h.timer);
+  h.pop.classList.remove('up'); h.pop.classList.add('hit');
+  const f = document.createElement('div'); f.className = 'float';
+  f.textContent = pts > 0 ? `+${pts}` : `${pts} 빵 말고 컵!`;
+  f.style.color = pts > 0 ? (h.kind === 'gold' ? '#B9851E' : '#4A6420') : '#A23A16';
+  if (pts < 0) { f.style.fontSize = '20px'; f.style.whiteSpace = 'nowrap'; board.classList.add('shake'); setTimeout(() => board.classList.remove('shake'), 300); }
+  h.hole.appendChild(f); setTimeout(() => f.remove(), 700);
+  if (navigator.vibrate) { try { navigator.vibrate(pts > 0 ? 20 : 80); } catch (e) {} }
+  setTimeout(() => { h.kind = null; h.pop.classList.remove('hit'); }, 250);
+  updateHud();
+}
+
+function start() {
+  score = 0; left = GAME_TIME; running = true; startAt = performance.now();
+  holes.forEach((h) => { clearTimeout(h.timer); h.kind = null; h.pop.className = 'pop'; h.pop.innerHTML = ''; });
+  show('play'); updateHud();
+  clearInterval(clock);
+  clock = setInterval(() => {
+    left = Math.max(0, GAME_TIME - (performance.now() - startAt) / 1000);
+    updateHud();
+    if (left <= 0) end();
+  }, 100);
+  setTimeout(spawn, 400);
+}
+
+function end() {
+  running = false; clearInterval(clock); clearTimeout(spawnTimer);
+  holes.forEach((h) => hide(h));
+  $('final').textContent = score;
+  const won = score >= GOAL;
+  $('win').style.display = won ? 'flex' : 'none';
+  $('lose').style.display = won ? 'none' : 'block';
+  $('loseMsg').textContent = `20점까지 ${GOAL - score}점 남았어요. 한 번 더 도전!`;
+  setTimeout(() => show('result'), 450);
+}
+
+$('startBtn').addEventListener('click', start);
+$('againBtn').addEventListener('click', start);
+</script>
+</body>
+</html>
