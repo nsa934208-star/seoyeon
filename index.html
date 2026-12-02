@@ -26,6 +26,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #B9CF8A;outline-offset:2p
 </head>
 <body>
 <div id="app"></div>
+<div id="ytWrap" style="position:absolute;display:none;z-index:1;border-radius:20px;overflow:hidden;background:#2B1A0B"><iframe src="https://www.youtube.com/embed/rjbLT2-dGhE?si=-ggSpYtGWFqLpFge" title="멜론머그 홍보 영상" style="width:100%;height:100%;border:0;display:block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 <template id="tpl">
 
 <div style="font-family: 'Noto Sans KR', sans-serif; color: #3B2410; background: #FFFBF3; min-height: 100vh; display: flex; flex-direction: column">
@@ -70,6 +71,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #B9CF8A;outline-offset:2p
 <div style="flex: 1 1 420px; min-width: 0">
 <img src="images/mug-lid.jpg" alt="곰돌이 뚜껑이 달린 연두색 메론빵 머그컵" style="width: 100%; aspect-ratio: 620 / 573; object-fit: cover; border-radius: 28px; border: 6px solid #fff; box-shadow: 0 18px 40px rgba(90,56,20,.16); display: block">
 </div>
+</div>
+</section>
+
+<section style="padding: 72px 20px 0">
+<div style="max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: center; align-items: center"><span style="font-size: 13px; letter-spacing: .2em; font-weight: 700; color: #4A6420">VIDEO</span><h2 style="margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 34px; color: #5A3814">영상으로 만나는 멜론머그</h2></div>
+<div id="videoSlot" style="width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; background: #2B1A0B; box-shadow: 0 18px 40px rgba(90,56,20,.16)"></div>
 </div>
 </section>
 
@@ -1111,6 +1119,25 @@ class Component extends DCLogic {
   }
 }
 mountDC(Component, {"priceLid": 23900, "priceNoLid": 19900, "bankName": "OO은행", "bankAccount": "000-0000-0000-00", "accountHolder": "멜론머그"}, document.getElementById('tpl'), document.getElementById('app'));
+// 유튜브 영상: 화면을 다시 그려도 재생이 끊기지 않도록, 영상은 한 번만 만들고 홈 화면의 영상 자리에 맞춰 보여줘요
+(function () {
+  var wrap = document.getElementById('ytWrap');
+  function place() {
+    var slot = document.getElementById('videoSlot');
+    if (!slot) { wrap.style.display = 'none'; return; }
+    var r = slot.getBoundingClientRect();
+    wrap.style.display = 'block';
+    wrap.style.left = (r.left + window.scrollX) + 'px';
+    wrap.style.top = (r.top + window.scrollY) + 'px';
+    wrap.style.width = r.width + 'px';
+    wrap.style.height = r.height + 'px';
+  }
+  new MutationObserver(function () { requestAnimationFrame(place); }).observe(document.getElementById('app'), { childList: true });
+  if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(document.body);
+  window.addEventListener('resize', place);
+  window.addEventListener('load', place);
+  place();
+})();
 </script>
 </body>
 </html>
